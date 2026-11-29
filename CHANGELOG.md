@@ -204,3 +204,50 @@ M67 之前的 App 版本，products 载荷里**没有 `sortOrder` 这个键**。
 - **验证**：biz 单测 **307/307**（原 281 + 26）、ArchUnit `P0ArchitectureTest` **24/24**（本地仓 biz jar 内 20 个 notice 类全在扫描路径，A8 `bl_` 前缀 / A11 类级鉴权 / A10 无 `last()` / A12 无 `${}` / C1-C2 跨插件依赖全绿）、`test-compile` 全绿。
 - **验证未过 / 未跑（如实登记，不伪造）**：`23` §五 K4 五项构造事件冒烟（13:30→13:50 正式记录时间 / 两人同时确认仅一人成功 / 无头异常全体成员可见 / 家庭读侧可见·非成员不可见）**全部未跑**——本机 18080/3306 无监听、无 dev jar、无 mysql 客户端、无登录态。补跑条件：龙哥在有库环境起 dev 服 + 三个 app-user token（同家庭两成员 + 非成员）+ `bash /tmp/k4_notice_smoke.sh`（`bash -n` 通过、缺凭据 SKIP 不伪造）；同等语义已由服务端单测覆盖。
 - **边界 / 遗留**：K0 四项 + K2 三项 + K3 三项遗留不随本节点关闭、只登记移交；零画面数据、不碰云同步开关（K8）、不改 19 张同步表语义、不改 yml 生产凭据、不碰正服 SQL/Navicat/手机/xxl-job、不改 23/24/22/15/18/20/21 原文、未自行判定验收、未生成 K5 提示词；**未 commit / 未 push**，报告后即停待龙哥综合验收。
+
+## K5 · M73 V3.0 AI 第一批 · 服务端（2026-11-24，工作区未提交 · 未纳入版本段落）
+
+> `develop` 上**未提交未提审**的开发批次（M 号 M73），不新开版本号段落、不回改 `[2.4.0]` 及以上历史、不回改 M67/M69/M71 章节。逐条交付与验证见 [PROGRESS.md](PROGRESS.md) 尾章「M73」。
+
+- **拍板（龙哥 2026-11-24）**：设额度 + 超限拒绝（`PARSE_RECORD` 20 次/天、`WEEKLY_REPORT` 2 次/周，数值只在 yml）/ 周报仅按需生成（不引 xxl-job）/ 计次按**家庭 × 功能** / **不做付费入口**（全版本免费、唯一收费=AI 按量的框架不动，也不新增收费项）。
+- **落库**：Flyway `V2.2.20__bl_ai_quota_scope.sql` —— `bl_ai_quota` 加 `scope_key`（`F:<family>` / `U:<user>`），唯一键换 `uk_scope_feature`；仍是**服务端专用表**（不进 `SyncTable`、不参与 `/sync/changes`）。
+- **端点**：`/app/babylog/ai/parse-record`（自然语言 → 草稿，`needConfirm` 恒 true）、`/app/babylog/ai/weekly-report`（按需生成）。**只产草稿、不落库**：19 张同步表零写入，正式记录由客户端确认后走既有 `/sync/push`。
+- **AI 接线**：只走 `plugin-ai` 的 `IAiFacade`（biz 新增只依赖 `babylog-plugin-ai-api`），零新 SDK；用 `dynamicChat` 而非 `internalChat`——没有 AI 配置时宁可报错，也不用静态兜底文案冒充结果。
+- **计次**：预占（单条条件更新 `quota_used < quota_limit`，并发不超额）→ 失败回滚；窗口到期条件归零（DAILY 次日 00:00 / WEEKLY 下周一 00:00）。
+- **降级**：无 provider / 无 Key → `5020`；配了但调用不通（Key 失效 / base-url 不可达）→ `5022`；输出不合 JSON 约束 → `8461`；额度用完 → `8460`（模型一次不调）。全部不抛 5xx、不返空草稿、不伪造内容；5020/5022 均为**复用既有码**，未新造。
+- **周报**：5 张同步表只读聚合出硬数字，模型只写 3~5 句解读（数字不经过模型）。
+- **测试**：新增 3 个单测类 34 例中的 28 例（`AiQuotaServiceTest` 12 / `BabyLogAiServiceTest` 10 / `RecordDraftParserTest` 6）；biz 全量 **335/335**、ArchUnit **24/24**、`clean package` fat jar 三件套核过。
+- **验证未过 / 未跑（如实登记，不伪造）**：dev 18080 冒烟未跑（本机 18080/3306 无监听、无 java/mysql、无登录态）；脚本 `/tmp/k5_ai_smoke.sh` 已备，缺凭据 SKIP 退出码 2。补跑条件见 `babylog-plugin-biz/docs/ai-endpoints-M73.md` §七。
+- **边界**：不做 K6 客户端、不碰 K7 隐私 md / K8 云同步开关、不动媒体与通知底座、不改 19 张同步表语义、不引 SDK、不改 yml 生产凭据、不改 23/24/22/15/18/20/21 原文、未自行判定验收；**未 commit / 未 push**。
+
+## K6-S · M76 育儿知识库 · 服务端 KB/RAG 底座（2026-11-25，工作区未提交 · 未纳入版本段落）
+
+> `develop` 上**未提交未提审**的开发批次（M 号 M76），不新开版本号段落、不回改 `[2.4.0]` 及以上历史、不回改 M67/M69/M71/M73 章节。逐条交付与验证见 [PROGRESS.md](PROGRESS.md) 尾章「M76」及 `babylog-plugin-biz/docs/kb-endpoints-M76.md`。
+
+- **范围**：K6-S（S=Server，K6 拆分层服务端节点，与 K6-A/B/C 客户端并列），只改 server + ui。复用上游 `ai-kb` 的 `IKnowledgeBaseFacade` + `IAiFacade` RAG 骨架，不重造检索、不部署 Milvus、不引新 SDK / 新中间件、不启 `plugin-message`。
+- **拍板 / 门禁**：`09` R 第一道门禁由龙哥 2026-11-25 定为 `KB_QA = 10 次/天 DAILY`；随后选「**C 授权落点微调**」= 额度改参数中心 `sys_config` 可配（回落 yml），V3 购买引导 / 虚拟支付 / 线下购买 / 个人主体支付能力**移交主会话**，本节点零付费代码。
+- **落库**：Flyway `V2.2.21__bl_kb_faq.sql` → `bl_kb_faq` / `bl_kb_favorite` 两张服务端专用表（**不进 `SyncTable`、不参与 `/sync/changes`、不进 outbox**）+ `sys_config` 预置 `babylog.ai.quota.kb_qa.limit=10`。19 张同步表零改动。
+- **端点**：App `/app/babylog/kb` 7 个（浏览 / 分类 / 搜索 / 收藏免费 + `POST /ask` 按量）、管理端 `/babylog/kb/faq` 3 个（来源必填 `8465`、正文限 2000 字）。`userId` 恒由裸 token 取，客户端不传。
+- **三条红线（`10` §4.1）**：来源可追溯（`source` 必填 + 引用 `fileName/docId/chunkId` 三件套）/ 固定免责恒下发 / 答案必带引用条目（零检索不调模型、不裸生成、不占额度）；禁用词 0 处用于 UI / 接口文案。
+- **额度实现**：`AiQuotaService` 新增三参 `reserve(..., limitOverride)`，两参重载恒 `null` ⇒ K5 行为零变更；覆盖时同步存量行 `quota_limit`。`AiQuotaConfigReader` 用 `JdbcTemplate` 单表只读 `sys_config`（不跨插件依赖 system 实现层），实时查库、无需重启。
+- **验证**：biz 单测 / ArchUnit / `clean package` fat jar 三件套 / ui `typecheck`+`build` 结果见四问报告与端点文档 §九；dev 18080 冒烟**未跑**（无库环境，如实登记、不伪造）。
+- **边界**：不做 K6-C 客户端、不生成 K6-C/K7 提示词、不改 19 张同步表语义、不改上游 ai-kb 实现、不做付费引导、不填 `23A` 验收结论列、不自行判定验收；**未 commit / 未 push**。
+
+### K7 / M78 · 隐私政策改版（server 零改动 · 2026-11-25）
+
+- 无服务端代码 / 表 / 端点改动；本批 fat jar 不参与出包（无政策载体 + 禁传公开 Release）。
+- 六端产物清单与校验值见 `发布包/K7-M78-隐私政策改版/BUILD-LOG.md`。未 commit / push。
+
+### K8 / M79 · 画面云同步开关解锁（server 门禁对齐 · 2026-11-25）
+
+- 服务端零业务端点改动：新增 `MediaCloudSyncGateTest`（4 例）与 `docs/media-cloud-sync-gate-K8-M79.md`，仅订正三处注释语义（解锁后静态画面）；「已开云同步」等价判据仍是有效 app-user token，不新增第二套状态。
+- 端点 / 8420~8427 / video 类 8423 / 两步删 / `24` ③·④ 淘汰策略全部沿用 K2；两张媒体表不进 `SyncTable`。验证：biz 355/355、ArchUnit 24/24（Task #2 留痕）；dev 18080 冒烟未跑。
+- fat jar 不参与出包；六端 release 产物未重建的原因与待拍板口径见 `发布包/K8-M79-画面云同步开关解锁/BUILD-LOG.md` §四。**未 commit / 未 push**，不自行验收、不生成 K9 提示词。
+
+### K10 / M81 · 设备绑定 + 按钮进行中行闭环（server 契约锁 · 2026-11-26）
+
+> `develop` 上未提交未发版的开发批次（M 号 M81，写前六仓 `PROGRESS.md` grep `M81` 复核 0 命中），不新开版本号段落、不回改 `[2.4.0]` 及以上历史。逐条交付与验证见 [PROGRESS.md](PROGRESS.md) 尾章「K10 / M81」；契约单一事实源 `独立产品规划/24-后续链统一契约.md` §八。
+
+- **服务端零业务端点改动**：设备绑定四端点 / `bl_device` / 8400~8403（M45）、`SyncTable` 19 项、M53 进行中行下发与同 ID 收尾均为 V2 既有已验收能力，K10 只做契约锁死。新增 `K10ContractLockTest.java`（6 例，纯反射 / 查表、不启 Spring 上下文）锁四端点与登录策略、8400~8403 恰四码、`SyncTable` 恰 19 项不含 device/event/button 表、`syncSpecs()`=19 / `baseSpecs()`=4、FEEDINGS 无 `in_progress=0` 谓词、计时五列类型。
+- **验证**：biz `-pl :babylog-plugin-biz test` **361/361**（基线 355 + 新增 6）、ArchUnit **24/24** BUILD SUCCESS；dev 18080 全链跨端冒烟未跑，按 K2~K9 先例移交 V3 发布收口补跑、不阻塞验收。
+- **边界**：零新增端点 / 表 / 错误码 / 设备事件流通道、不碰 19 张同步表语义、不做固件（K11）、不改归档原文；fat jar 不参与出包。**未 commit / 未 push**；不自行验收、不生成 K11 提示词。待龙哥综合验收。
