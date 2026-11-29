@@ -26,6 +26,13 @@ import java.time.LocalDateTime;
  *
  * <p>MP 字段收集<b>子类优先</b>（同名父类字段不进本类 TableInfo），遮蔽只影响视图类，
  * 不影响业务实体。新增业务列只改业务实体，这里自动继承。
+ *
+ * <p>V2.2.23 新增 {@code productId} / {@code brandSnapshot} / {@code specSnapshot}
+ * 三件套由父类 {@link BlDiaper} 继承，与 bl_feedings 同名列逐字对齐：
+ * {@code SyncEntityMeta} 沿继承链反射收集字段，自动纳入上行 payloadProperties 与
+ * 下行 pullProperties，本类<b>不重复声明</b>。{@code productId} 是 Long，JSON 里
+ * 按全局口径序列化为字符串（照抄 BlFeeding 写法）；三列可空，无需登记
+ * {@code SyncSpec.preserveOnAbsentProperties}。
  */
 @Getter
 @Setter

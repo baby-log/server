@@ -51,7 +51,7 @@ public final class ExportTableSpecs {
     private static final Map<String, String> MILK_STORAGE = map("ROOM", "室温", "FRIDGE", "冷藏", "FREEZER", "冷冻");
     private static final Map<String, String> VACCINE_STATUS = map("PLANNED", "待接种", "DONE", "已接种", "SKIPPED", "未接种");
     private static final Map<String, String> FOLLOW_UP_TYPE = map("COMMUNITY_7D", "社区随访", "R42", "42 天复查", "HEARING", "听力筛查", "HEEL_BLOOD", "足跟血", "CUSTOM", "自定义");
-    private static final Map<String, String> PRODUCT_CATEGORY = map("FORMULA", "奶粉", "SUPPLEMENT", "补剂", "MEDICINE", "药品", "DIAPER", "尿布");
+    private static final Map<String, String> PRODUCT_CATEGORY = map("FORMULA", "奶粉", "SUPPLEMENT", "补剂", "MEDICINE", "药品", "DIAPER", "纸尿裤");
     private static final Map<String, String> MEMBER_ROLE = map("OWNER", "创建者", "CAREGIVER", "照护者", "VIEWER", "只读");
     private static final Map<String, String> MEMBER_STATUS = map("ACTIVE", "正常", "INVITED", "已邀请", "REMOVED", "已移除");
     private static final Map<String, String> RECORD_CATEGORY = map("FEEDING", "喂养", "CARE", "护理", "HEALTH", "健康", "MEDICAL", "医疗");
@@ -77,16 +77,16 @@ public final class ExportTableSpecs {
             child("member_permissions", "成员权限", "id member_id child_id category can_read can_write created_at updated_at deleted version device_id",
                     set(), set("can_read", "can_write"), enums("category", RECORD_CATEGORY), set(),
                     headers("member_id", "成员ID", "category", "分类", "can_read", "可读", "can_write", "可写")),
-            global("products", "产品档案", "id category brand name spec default_dose last_used_at enabled is_builtin note icon_path created_at updated_at deleted version device_id",
+            global("products", "产品档案", "id category brand name spec model size default_dose last_used_at enabled is_builtin note icon_path created_at updated_at deleted version device_id",
                     set("last_used_at", "created_at"), set("enabled", "is_builtin"), enums("category", PRODUCT_CATEGORY),
                     set("updated_at", "deleted", "device_id", "icon_path"),
-                    headers("category", "分类", "brand", "品牌", "name", "名称", "spec", "规格", "default_dose", "默认剂量", "last_used_at", "最近使用", "enabled", "已启用", "is_builtin", "内置")),
+                    headers("category", "分类", "brand", "品牌", "name", "名称", "spec", "规格", "model", "型号", "size", "尺寸", "default_dose", "默认剂量", "last_used_at", "最近使用", "enabled", "已启用", "is_builtin", "内置")),
             child("feedings", "喂奶", "id child_id type amount_ml amount_unit duration_s product_id brand_snapshot spec_snapshot note started_at created_by in_progress ended_at total_seconds active_seconds pause_events created_at updated_at deleted version device_id",
                     set("started_at", "ended_at"), set("in_progress"), enums("type", FEEDING_TYPE, "amount_unit", AMOUNT_UNIT), set("pause_events"),
                     headers("type", "类型", "amount_ml", "数量", "amount_unit", "单位", "duration_s", "时长(秒)", "product_id", "产品ID", "brand_snapshot", "品牌", "spec_snapshot", "规格", "started_at", "记录时间", "in_progress", "进行中", "ended_at", "结束时间", "total_seconds", "总用时(秒)", "active_seconds", "纯喂养(秒)")),
-            child("diapers", "尿布", "id child_id type consistency color started_at created_by created_at updated_at deleted version device_id",
+            child("diapers", "尿布", "id child_id type consistency color product_id brand_snapshot spec_snapshot started_at created_by created_at updated_at deleted version device_id",
                     set("started_at"), set(), enums("type", DIAPER_TYPE, "consistency", DIAPER_CONSISTENCY, "color", DIAPER_COLOR), set(),
-                    headers("type", "类型", "consistency", "性状", "color", "颜色", "started_at", "记录时间")),
+                    headers("type", "类型", "consistency", "性状", "color", "颜色", "product_id", "产品ID", "brand_snapshot", "品牌", "spec_snapshot", "规格", "started_at", "记录时间")),
             child("sleeps", "睡眠", "id child_id started_at ended_at place transitions created_by created_at updated_at deleted version device_id",
                     set("started_at", "ended_at"), set(), enums("place", SLEEP_PLACE), set("transitions"),
                     headers("started_at", "入睡时间", "ended_at", "醒来时间", "place", "地点")),

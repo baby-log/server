@@ -32,6 +32,12 @@ public class ProductEditCmd {
     @Size(max = 100, message = "规格最长 100 字")
     private String spec;
 
+    @Schema(description = "型号/系列（可空，不强制校验）")
+    private String model;
+
+    @Schema(description = "尺寸：NB/S/M/L/XL/XXL/均码（可空，不强制校验）")
+    private String size;
+
     @Schema(description = "默认剂量")
     @Size(max = 100, message = "默认剂量最长 100 字")
     private String defaultDose;

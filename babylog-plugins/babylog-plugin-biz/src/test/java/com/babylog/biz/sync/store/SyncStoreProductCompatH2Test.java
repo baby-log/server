@@ -69,13 +69,15 @@ class SyncStoreProductCompatH2Test {
         this.template = new SqlSessionTemplate(factory);
 
         try (Connection conn = ds.getConnection(); Statement st = conn.createStatement()) {
-            // 镜像 V2.2.4 bl_products + V2.2.7 user_id + V2.2.17 sort_order
+            // 镜像 V2.2.4 bl_products + V2.2.7 user_id + V2.2.17 sort_order + V2.2.22 model/size
             st.execute("CREATE TABLE bl_products (" +
                     "id BIGINT NOT NULL PRIMARY KEY," +
                     "category VARCHAR(32) NOT NULL," +
                     "brand VARCHAR(100) NOT NULL," +
                     "name VARCHAR(50) NOT NULL," +
                     "spec VARCHAR(100)," +
+                    "model VARCHAR(100)," +
+                    "size VARCHAR(32)," +
                     "default_dose VARCHAR(100)," +
                     // 被修的那一列：MySQL 里是 INT(11) NOT NULL DEFAULT 0
                     "sort_order INT NOT NULL DEFAULT 0," +

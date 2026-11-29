@@ -26,6 +26,12 @@ import java.time.LocalDateTime;
  *
  * <p>MP 字段收集<b>子类优先</b>（同名父类字段不进本类 TableInfo），遮蔽只影响视图类，
  * 不影响业务实体。新增业务列只改业务实体，这里自动继承。
+ *
+ * <p>V2.2.22 新增 {@code model} / {@code size} 由父类 {@link BlProduct} 继承：
+ * {@code SyncEntityMeta} 沿继承链反射收集字段，自动纳入上行 payloadProperties 与
+ * 下行 pullProperties（含 base 通道内置产品下发），本类<b>不重复声明</b>——重复声明
+ * 会被「父类字段优先、按属性名去重」丢弃并造成字段遮蔽。两列可空，无需登记
+ * {@code SyncSpec.preserveOnAbsentProperties}。
  */
 @Getter
 @Setter

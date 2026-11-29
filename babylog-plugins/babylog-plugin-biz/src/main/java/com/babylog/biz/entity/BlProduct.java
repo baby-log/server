@@ -30,6 +30,12 @@ public class BlProduct extends BlSyncDO {
     /** 规格 */
     private String spec;
 
+    /** 型号/系列（可空；展示回退 name） */
+    private String model;
+
+    /** 尺寸：NB/S/M/L/XL/XXL/均码（可空；展示回退 spec） */
+    private String size;
+
     /** 默认剂量（文本） */
     private String defaultDose;
 

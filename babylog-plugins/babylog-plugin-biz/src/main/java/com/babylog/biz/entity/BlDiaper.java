@@ -29,6 +29,15 @@ public class BlDiaper extends BlSyncDO {
     /** 大便颜色（枚举 name，自由列） */
     private String color;
 
+    /** 产品档案 id（bl_products.id） */
+    private Long productId;
+
+    /** 品牌快照（记录时刻的产品品牌） */
+    private String brandSnapshot;
+
+    /** 规格快照 */
+    private String specSnapshot;
+
     /** 发生时刻（epoch millis） */
     private Long startedAt;
 

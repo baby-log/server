@@ -24,6 +24,12 @@ public class ProductPageQuery extends PageQuery {
     @Schema(description = "品名（模糊）")
     private String name;
 
+    @Schema(description = "型号/系列（模糊）")
+    private String model;
+
+    @Schema(description = "尺寸（精确）")
+    private String size;
+
     @Schema(description = "上架状态：1 在售 0 下架")
     private Integer enabled;
 }

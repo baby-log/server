@@ -50,6 +50,8 @@ public class AdminProductServiceImpl implements AdminProductService {
                         .eq(StringUtils.hasText(query.getCategory()), BlProduct::getCategory, query.getCategory())
                         .like(StringUtils.hasText(query.getBrand()), BlProduct::getBrand, query.getBrand())
                         .like(StringUtils.hasText(query.getName()), BlProduct::getName, query.getName())
+                        .like(StringUtils.hasText(query.getModel()), BlProduct::getModel, query.getModel())
+                        .eq(StringUtils.hasText(query.getSize()), BlProduct::getSize, query.getSize())
                         .eq(query.getEnabled() != null, BlProduct::getEnabled, query.getEnabled())
                         .orderByDesc(BlProduct::getSortOrder)
                         .orderByAsc(BlProduct::getId));
@@ -95,6 +97,8 @@ public class AdminProductServiceImpl implements AdminProductService {
         row.setBrand(cmd.getBrand());
         row.setName(cmd.getName());
         row.setSpec(cmd.getSpec());
+        row.setModel(cmd.getModel());
+        row.setSize(cmd.getSize());
         row.setDefaultDose(cmd.getDefaultDose());
         row.setSortOrder(cmd.getSortOrder());
         row.setNote(cmd.getNote());
@@ -137,6 +141,8 @@ public class AdminProductServiceImpl implements AdminProductService {
         vo.setBrand(row.getBrand());
         vo.setName(row.getName());
         vo.setSpec(row.getSpec());
+        vo.setModel(row.getModel());
+        vo.setSize(row.getSize());
         vo.setDefaultDose(row.getDefaultDose());
         vo.setSortOrder(row.getSortOrder());
         vo.setNote(row.getNote());

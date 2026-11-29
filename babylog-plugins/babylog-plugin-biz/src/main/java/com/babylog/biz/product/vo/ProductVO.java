@@ -23,6 +23,12 @@ public class ProductVO {
     @Schema(description = "规格")
     private String spec;
 
+    @Schema(description = "型号/系列")
+    private String model;
+
+    @Schema(description = "尺寸：NB/S/M/L/XL/XXL/均码")
+    private String size;
+
     @Schema(description = "默认剂量")
     private String defaultDose;
 
