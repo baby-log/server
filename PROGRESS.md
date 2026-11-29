@@ -86,3 +86,12 @@
 - **验证（真跑）**：`-pl :babylog-plugin-biz test` **361/361**（基线 355 + 新增 6）、0 failures / 0 errors / 0 skipped、BUILD SUCCESS；`-pl :babylog-admin-server -am -Dtest=P0ArchitectureTest -Dsurefire.failIfNoSpecifiedTests=false test` **24/24** BUILD SUCCESS。dev 18080 全链跨端冒烟未跑（环境依赖，统一移到 V3 发布收口补跑，按 K2~K9 先例如实登记、不阻塞验收）。实跑 Java 25（语法均 17 兼容，未受影响）。
 - **边界**：零业务端点改动、零新增端点 / 表 / 错误码 / 设备事件流通道、不改 19 张同步表语义、不做固件（K11）、不改 `23` 号正文及其它归档原文；fat jar 不参与出包。
 - **状态**：待龙哥综合验收；**未 commit / 未 push**（按 `26` #4 须龙哥明确「综合验收通过」后才执行）；不填 `23A` 验收两列、不自行判定验收、不生成 K11 及以后任何节点提示词；`28` §九 九项遗留照单携带、不随本节点关闭。
+
+### K13 · V3 全量补齐统一契约 + 第七仓基线（server 基线留痕 · 2026-11-28）
+
+- **本仓零改动**：K13 为框架级零业务代码节点（同 K12 先例、**不写 M 号**，`33` §四），本仓源码 / 配置 / 版本字段 / 权限清单 / 隐私物料**零改动**，仅按 `23` §三 追加本段基线留痕。
+- **基线实读（开工 + 收尾）**：`server` 分支 `develop`、HEAD `1f546eb`，与 `33` §九基线逐字一致；staged 全 0、dirty 0、无 `babylog-v3*` tag；12/12 远端 develop == 本地 HEAD、12/12 master 未动（第七仓另论：本地 `git init -b master`、0 commit、remote 空）。
+- **门禁 (b) 两处 test 临时改动**：不涉及本仓（在 iOS `BabyLog/Network/HTTPClient.swift` + Mini `utils/config.js`），已按门禁 b=甲 精确改回、两仓各 0 dirty；本仓零残留。后续任何 V3 commit 仍须先排除或改回、绝不 `git add -A`、禁止把 test 域名提交进 develop / master（`32` §三.2）。
+- **节点交付（仓外）**：`独立产品规划/32-V3全功能统一契约.md`（14 节，含 `33` §4.3 22 行「A5 起未做功能→节点」映射表 + §3.1 六类「保留、依据」）；第七仓 `BabyLog-Sentinel/` 本地骨架 9 文件（`git init` + README/PROGRESS/CHANGELOG/.gitignore + 最小 Android 占位工程；零业务代码 / 零 SDK / 零摄像头·麦克风权限 / 零模型权重 / 零 commit·push）；gitee + GitHub 双远端空仓未建好 → 登记「远端待关联」，AI 不代建、不 push。
+- **边界 / 红线**：不改六仓源码内容、不接摄像头·麦克风、不引第三方 SDK、不自训模型、不预先定硬件 BOM、不 commit / 不 push / 不 merge / 不打 tag / 不出包·部署 / 不碰正服·测试环境·数据库 / 不起 18080 / 不跑冒烟 / 不改版本字段 / 不改隐私政策单一源；不填 `23A`「已验收 / 验收结论」两列、不自行判定验收、不生成 K14 及任何后续提示词；不编辑 `22`~`31`/`33`/`23` 正文/`24` 归档原文。
+- **状态**：待龙哥综合验收；`28` §九 九项 + K0~K12 累积遗留 + 环境依赖冒烟照单携带、不随本节点关闭（按 `33` §4.3 分别落 K21 / K23 发布收口 / 龙哥）。报告后即停；通过后主会话才按 `23` §2.5 生成 K14 提示词。
