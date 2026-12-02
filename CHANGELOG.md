@@ -275,3 +275,43 @@ M67 之前的 App 版本，products 载荷里**没有 `sortOrder` 这个键**。
 - **服务端零业务端点改动**：设备绑定四端点 / `bl_device` / 8400~8403（M45）、`SyncTable` 19 项、M53 进行中行下发与同 ID 收尾均为 V2 既有已验收能力，K10 只做契约锁死。新增 `K10ContractLockTest.java`（6 例，纯反射 / 查表、不启 Spring 上下文）锁四端点与登录策略、8400~8403 恰四码、`SyncTable` 恰 19 项不含 device/event/button 表、`syncSpecs()`=19 / `baseSpecs()`=4、FEEDINGS 无 `in_progress=0` 谓词、计时五列类型。
 - **验证**：biz `-pl :babylog-plugin-biz test` **361/361**（基线 355 + 新增 6）、ArchUnit **24/24** BUILD SUCCESS；dev 18080 全链跨端冒烟未跑，按 K2~K9 先例移交 V3 发布收口补跑、不阻塞验收。
 - **边界**：零新增端点 / 表 / 错误码 / 设备事件流通道、不碰 19 张同步表语义、不做固件（K11）、不改归档原文；fat jar 不参与出包。**未 commit / 未 push**；不自行验收、不生成 K11 提示词。待龙哥综合验收。
+
+### K15 / M83 · R4 费用记录 E2 期一 REST 记账本（2026-11-30，工作区未提交 · 未纳入版本段落）
+
+> `develop` 上未提交未发版的开发批次（M 号 M83，写前 grep 七仓 `PROGRESS.md`：六仓文档上限 M81、`M83`/`M84` 0 命中、第七仓 `M83` 仅规则声明文本非占用），本节点**不升版本**（`3.5.0` 已由 K14 发出、版本字段零改动），不新开版本号段落、不回改 `[3.5.0]` 及以上历史、不回改 M69/M71/M73/M76/M81 章节。逐条交付与验证见 [PROGRESS.md](PROGRESS.md) 尾章「K15 / M83」。
+
+- **范围 / 门禁**：K15 只改 server 仓；开工门禁龙哥答案原文「**全部确认，开工**」＝① R4 期一 `bl_expenses` 专用表 + REST 记账本（E2 通道、19 张 `SyncTable` 锁一概不碰）② 服务端遗留 9 项全部同批收口 ③ 不升版本。基线 HEAD `ef5ded3` / `develop`、tag 0。
+- **落库**：Flyway `V2.2.24__bl_expenses.sql` → `bl_expenses` **服务端专用表**（不进 `SyncTable`、不参与 `/sync/changes`、不进 outbox、不占 `/sync/*` 端点）；`DECIMAL(10,2)` 三列金额（全业务表首次定点小数，Q9 JSON 字符串）、`child_id` 可空=全家、`deleted` 软删 + 审计四列，**无 version / server_updated_at 同步四件套**；首版不落 `receipt_attachment` / `size_snapshot`。19 张契约锁零改动。
+- **端点**：App `/app/babylog/expense`（类级 `@SaCheckLogin(type = StpAppUtil.TYPE)`、裸 token）5 个——`POST`（新增，`userId` 服务端盖章）/ `GET /page`（家庭可见范围 + 按月/品类/宝宝筛选）/ `GET /{id}`（详情）/ `PUT /{id}`（编辑）/ `DELETE /{id}`（软删）。`userId` 恒由 `LoginContext` 取、入参不暴露；读侧 `user_id IN visibleUserIds`；不存在/无权统一 `8480`。
+- **错误码 / 品类**：新增 `EXPENSE_NOT_FOUND(8480)` / `EXPENSE_CATEGORY_INVALID(8481)` / `EXPENSE_AMOUNT_INVALID(8482)` / `EXPENSE_PURCHASED_AT_INVALID(8483)`（写前全仓 grep 8480~8483 零占用，采用 `37` 号建议值）；12 品类枚举 `FORMULA/SUPPLEMENT/MEDICINE/DIAPER/FOOD/CARE/CLOTHING/TOY/GEAR/MEDICAL_SERVICE/SERVICE/OTHER`。
+- **金额 Q9**：实体 `BigDecimal`、DTO/VO `String`，`ExpenseMoney` 纯函数 `ROUND_HALF_UP` 到 2 位 + `toPlainString()` 防科学计数法；JSON 字面带引号字符串；Long 全字符串由全局 `WriteLongAsString` 承接（`BigDecimal` 不被覆盖，故显式转换）。
+- **测试**：新增 5 类 30 例（`ExpenseMoneyTest` 5 / `ExpenseJsonContractTest` 3 / `ExpenseServiceTest` 13 / `ExpenseContractLockTest` 6 / `ExpenseH2PrecisionTest` 3）；`clean install` BUILD SUCCESS（全 reactor 33.642 s）、biz **391/391**（首次 1 error = `List.of` 含 null NPE，改 `Arrays.asList` 后重跑；既有 361 零回归 + 新增 30）、ArchUnit `P0ArchitectureTest` **24/24**，均为真跑。
+- **验证未过 / 未做（如实登记，不伪造）**：**服务端遗留 9 项未落任何代码**——逐项复核 `35` §3.3 第 60 行清单 + 本仓 PROGRESS M71/M73/M76「新登记移交」+ 相关源码/端点文档注释后确认，9/9 项归档原始口径均为「只登记 / 移交 / 待拍板 / 环境依赖 / 架构欠账」，无已拍板目标态，与任务书「全部同批收口」存在目标态缺口；本节点不自行裁定、不擅自改代码，逐项登记后交回龙哥综合验收裁定（逐项证据见 PROGRESS 尾章）。dev 18080 冒烟未跑（无库环境，按 K2~K10 先例移交、不阻塞验收）。
+- **边界**：四端 + ui 零改动（Q5/Q6/E7 归 K16）、不碰 19 张同步表语义、不改归档原文、不升版本、fat jar 不参与出包；**未 commit / 未 push**；不填 `23A` 验收两列、不自行验收、不生成 K16 提示词。待龙哥综合验收。
+
+### [3.5.0] M83 补遗 · 服务端遗留 9 项处置（2026-12-01，工作区未提交）
+
+- **触发**：龙哥对 K15 首轮四问报告的「9 项待裁定」回复「**服务端遗留 9 项 现在处理掉**」。本章为纯文末追加，上章原文一字不改；9 项全部转为明确终态，不再挂账。同批次补遗，M 号沿用 **M83**、不新申报、不升版本。
+- **落代码 4 项**：① 菜单权限三处＝新建 `V2.2.25__babylog_media_menu.sql`（5070 C / 5071 F / 5072 F，`sys_menu` 14 列照 `V2.2.9` 先例，perms 逐字 = ui 已登记的 `babylog:media:list` / `:adjust`，component 逐字 `babylog/mediaQuota/index`，避开已占用的 `V2.2.24`）+ `AdminMediaController` 5 个 handler 补方法级 `@SaCheckPermission(type=StpSysUtil.TYPE)`（只复用这 2 个字符）+ 独立 `MediaAdminPermissionContractTest` 锁逐字一致；② `/media/quota` 鉴权张力＝补 sys 体系只读 `GET /quota` + `MediaQuotaService.peek()`（不惰性建行、不写 `user_id`），给 `:list` 真实归属；App 端点一行未改，ui 切 URL 归 K16；③ 通知端点契约＝新建独立 `NoticeControllerAuthContractTest`（app 类级登录 + 3 端点 + 无方法级权限字符），不塞进 sys 体系 `AdminControllerPermissionContractTest`；④ 5022 vs 5020＝考据判定「现状即终态」（`09` R 原文只要求未配 Key→5020，现状已满足；M73:41 已拍板打不通→5022），**不改生产代码**，以 `AiErrorMapperContractTest` 钉死三类映射防误合并。
+- **正式结案 / 归口 5 项**：⑤ 周报 stats 医疗类 → 归 **K16**（需产品定字段 + 医疗合规文案 + 四端 Stats VO，K15 禁改四端）；⑥ 退出家庭不拆回额度 → **结案**（M73 家庭共享计次的刻意设计、非缺陷）；⑦ `POST /notice/events` 限流 → 归 **K9 采集侧**（接收侧验证入口，须与真实事件点一并设计）；⑧ `IConfigFacade` → 归 **微服务拆库批次**（触发条件未发生，现状直查语义安全且有单测，补契约反踩 A1/A2/C1）；⑨ KB 空库 → 归 **龙哥库环境**（红线三正确降级，已有空库兜底单测覆盖，灌入走 `/ai/kb/doc`）。
+- **语义变化（如实登记）**：非 super_admin 的 sys 角色此后需被授予 `babylog:media:list` / `:adjust` 才能调 `AdminMediaController` 端点，与 ui 按钮显隐对齐；super_admin 走通配不受影响。
+- **测试**：新增 3 类 11 例（契约锁 4 + 通知 3 + 错误码映射 4）；`clean install -DskipTests` BUILD SUCCESS（全 reactor 30.769 s）、biz **402/402**（既有 391 零回归 + 新增 11；首次 1 failure = SQL 契约头注释里的 `bl_expenses` 被 `doesNotContain` 误伤，改为只检查执行行后重跑全绿）、ArchUnit **24/24**（首次 1 error = `AiToolMeta` 未及编译的 `-am` 时序问题，时序补上后重跑即过，与本批代码无关），均为真跑、如实登记。
+- **边界**：四端 + ui 零改动、不碰 19 张同步表语义、不改归档原文与端点文档历史陈述、不升版本、fat jar 不参与出包；**未 commit / 未 push**；不填 `23A` 验收两列、不自行验收、不生成 K16 提示词。待龙哥综合验收。
+
+### K16 / M84 · R4 费用记账本（server 第二批 · 2026-12-02 K17 补登 · 未纳入版本段落）
+
+> 补登说明同上（K16 时本文件为 K15 未提交 `M` 文件、零叠改未追加；K17 按门禁⑤并入批1）。M 号沿用 **M84**、不新申报、不升版本、不回改 `[3.5.0]` 及以上历史。逐条交付见 [PROGRESS.md](PROGRESS.md) 尾章「K16 / M84 · server 补登」。
+
+- **交付**：Q6 `POST /babylog/product` + `V2.2.26` 菜单；sys 侧只读 `AdminExpenseController` + `V2.2.27` 菜单 + `V2.2.28` 解封；周报 MEDICAL 5 字段；`adminexpense/` 两目录 + 周报三文件 + 三份迁移 + 契约测试。
+- **验证**：server biz **422/422**（K17 本轮真跑）、ArchUnit **19/19**、契约锁 19/19；K15 未提交 14 项与本批 15 项严格分批。
+- **边界**：不升版本、19 张锁零改动、`bl_expenses` 不进同步通道；批1 与 K15 文档一并提交、批2 提交 K16 15 项；**未打 tag / 未出 release 包 / 未部署**。
+
+### K17 · 3.5.0 批次收口（server · 2026-12-02 · 不写 M 号 · 未纳入版本段落）
+
+> 收口节点零业务代码改动，照 K12 / K13 / K14 先例不占 M 批次；M 上限 M84（K16 占）、不新申报、不升版本、不回改 `[3.5.0]` 及以上历史。逐条见 [PROGRESS.md](PROGRESS.md) 尾章「K17 · 3.5.0 批次收口」。
+
+- **门禁**：① 现在就推 12 远端 ② 两批＋M84并入批1 ③ 开工先改回2处 ④ 留到V3统一发布收口 ⑤ 两批＋M84并入批1 ⑥ master 保持不动。
+- **本仓动作**：批1 = K15 未提交 14 项 + 本仓 M84 补登段 + K17 收口段；批2 = K16 本节点 15 项。两段严格分批、绝不混批；本段并入批1。
+- **验证**：K17 本轮真跑 server biz 422/422、契约锁 19/19、Mini 五项自测全绿、六类静态扫描全清；其余端沿用 K16 收口当期结果且代码未改。
+- **纪律**：逐路径精确 `git add` + 严格断言暂存区 == 批次清单（绝不 `git add -A`）、K15/K16 两批严格分开、只推 develop 双远端 FF、master 不动、零 tag / 零强推 / 零部署 / 零对外发布；按门禁④本节点**不重出发布包**（留 V3 统一发布收口）。
+- **移交**：基线噪声三项 + 环境依赖冒烟五项 + 门禁甲 / 残留 worktree / `upstream` 禁推 / 硬件支线 K11 / 采集侧整机，照单携带、不随本节点关闭。待龙哥综合验收，四问报告后即停。

@@ -21,6 +21,8 @@ import com.babylog.common.core.enums.error.ErrorCode;
  *   <li>8400-8419 电视设备码绑定（M45）</li>
  *   <li>8420-8439 媒体存储底座（M69 / K2：上传 / 下载 / 删除 / 配额 / 淘汰 / 迁移）</li>
  *   <li>8440-8459 站内通知（M71 / K4：拉取 / 单人确认 / 无头异常构造事件）</li>
+ *   <li>8460-8469 AI / 知识库（K5 / K6-S）；8470-8479 预留 V3.1 手写导入</li>
+ *   <li>8480-8483 费用记录（K15 / M83 / R4 E2 期一，37 号建议段，写前全仓复核 0 占用）</li>
  * </ul>
  */
 public enum BabyLogErrorCode implements ErrorCode {
@@ -163,6 +165,17 @@ public enum BabyLogErrorCode implements ErrorCode {
     KB_FAQ_NOT_FOUND(8464, "知识条目不存在或已下架"),
     /** 管理端录入未填来源：10 号 §4.1 红线一「内容来源必须可追溯」 */
     KB_FAQ_SOURCE_REQUIRED(8465, "请填写资料来源后再保存"),
+
+    // ---------- 费用记录（8480-8483，K15 / M83 / R4 E2 期一） ----------
+    // 段位说明：8466-8479 全空闲，8480-8483 写前 grep 全仓 0 命中 ⇒ 采用 37 号 §3.1 建议值。
+    /** 费用记录不存在，或不在当前账号的 visibleUserIds 家庭可见范围内（不区分，避免枚举探测） */
+    EXPENSE_NOT_FOUND(8480, "费用记录不存在或无权访问"),
+    /** 品类不在 12 值枚举内，或为空（37 号 §四 Q8-1；费用分类与产品分类同名但语义不同） */
+    EXPENSE_CATEGORY_INVALID(8481, "费用品类不合法"),
+    /** 金额非法：非数字字符串 / 超出 DECIMAL(10,2) 范围 / 负值 / 小数位超限（Q9 JSON 字符串口径） */
+    EXPENSE_AMOUNT_INVALID(8482, "金额格式不合法"),
+    /** 购买时间非法：purchasedAt 缺省 / 非 Long 字符串 / 未来时间过远（epoch millis 口径） */
+    EXPENSE_PURCHASED_AT_INVALID(8483, "购买时间不合法"),
 
     ;
 

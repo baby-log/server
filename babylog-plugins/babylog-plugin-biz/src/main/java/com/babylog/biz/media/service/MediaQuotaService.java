@@ -52,6 +52,34 @@ public class MediaQuotaService {
     }
 
     /**
+     * 只读配额 VO（K15 / M83，服务端遗留 #2 服务端侧就位）。
+     *
+     * <p>与 {@link #quota(long, long)} 的<b>唯一差别</b>：行不存在时<b>不惰性建行</b>，
+     * 只按默认初始容量组装一个内存视图返回（{@code id} / {@code userId} 缺省，
+     * JSON 里按全局 NON_NULL 契约不输出这些键）。用于管理端 sys 体系读端点：
+     * sys 登录态的 {@code LoginContext.getUserId()} 与 App 侧 {@code visibleUserIds}
+     * 不是同一套账号，若走 {@code ensureQuota} 会把 sys 用户 id 写进
+     * {@code bl_media_quota.user_id}，污染 App 侧归属语义。
+     *
+     * <p>已存在行与 {@code quota} 完全同口径（同一 {@code toVO} / 同一
+     * {@code sumUsedBytes}），不新增任何查询通道、不写任何表。
+     */
+    public MediaQuotaVO peek(long childId) {
+        List<BlMediaQuota> existing = quotaMapper.selectList(new LambdaQueryWrapper<BlMediaQuota>()
+                .eq(BlMediaQuota::getChildId, childId));
+        BlMediaQuota row;
+        if (existing.isEmpty()) {
+            row = new BlMediaQuota();
+            row.setChildId(childId);
+            row.setInitialBytes(properties.defaultQuotaBytes());
+            // id / userId / adjustedBytes / createdAt 一律保持 null：纯内存视图，绝不 insert
+        } else {
+            row = existing.get(0);
+        }
+        return toVO(row, sumUsedBytes(childId));
+    }
+
+    /**
      * 后台动态调整（{@code adjustedBytes >= 0}）。
      *
      * <p>已存在的配额行<b>保留原 user_id</b>，不因管理员操作改写归属；仅「行尚不存在」时
