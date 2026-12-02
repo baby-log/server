@@ -40,7 +40,19 @@ public class AiWeeklyReportVO {
     @Schema(description = "本次调用后的剩余额度；-1 表示该功能不限次")
     private Integer quotaRemaining;
 
-    /** 周报硬数字（供客户端画图与人工核对） */
+    /**
+     * 周报硬数字（供客户端画图与人工核对）。
+     *
+     * <p><b>K16 补医疗类</b>：新增 {@code medical*} 5 个字段，对应 {@code SyncCategory.MEDICAL}
+     * 下 4 张带 {@code child_id} 的同步表（medications / vaccinations / follow_ups / visits）。
+     * {@code attachments} 虽同属 MEDICAL 分类，但实体只有 {@code owner_type + owner_id}、
+     * 没有 {@code child_id}，按单宝宝口径无法精确过滤（会串进其它宝宝的附件），
+     * 也刻意不引入跨表 JOIN（A5 / C4）——故<b>有意不计入</b>，留待端侧按宿主行展示。
+     * 分类读权限被减窄时这 5 个数字恒为 0，且 {@code readableCategories} 不含 MEDICAL。
+     *
+     * <p>端侧 Android/iOS 固定解析的 13 键保持不变，新增键按 JSON 多键忽略处理，
+     * 「本周周报暂不含医疗类记录」的端侧文案本节点不动（只补服务端统计与 prompt 硬数字）。
+     */
     @Data
     @Schema(description = "周报结构化汇总")
     public static class Stats {
@@ -83,5 +95,20 @@ public class AiWeeklyReportVO {
 
         @Schema(description = "最近一次身高（cm，HEALTH 分类可读时才有）")
         private Double latestHeight;
+
+        @Schema(description = "医疗类记录总数（MEDICAL 分类可读时才有；4 张表合计，不含附件）")
+        private int medicalCount;
+
+        @Schema(description = "用药/补剂记录数（按 started_at 业务发生时刻）")
+        private int medicationCount;
+
+        @Schema(description = "疫苗接种实例数（按 actual_date 实际接种日；计划未完成的 null 不计）")
+        private int vaccinationCount;
+
+        @Schema(description = "随访/复查数（按 actual_date 实际随访日）")
+        private int followUpCount;
+
+        @Schema(description = "就医数（按 visited_at）")
+        private int visitCount;
     }
 }

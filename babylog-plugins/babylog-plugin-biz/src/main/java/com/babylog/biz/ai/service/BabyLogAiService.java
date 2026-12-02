@@ -243,6 +243,12 @@ public class BabyLogAiService {
                 + "泵奶次数=" + stats.getPumpCount() + "，泵奶毫升=" + stats.getPumpMl() + "\n"
                 + (stats.getLatestWeight() == null ? "" : "最近体重=" + stats.getLatestWeight() + "kg\n")
                 + (stats.getLatestHeight() == null ? "" : "最近身高=" + stats.getLatestHeight() + "cm\n")
+                // K16：MEDICAL 分类可读时补医疗类硬数字；不可读时聚合器恒为 0，与其它分类同口径
+                + "医疗类记录=" + stats.getMedicalCount()
+                + "（用药/补剂 " + stats.getMedicationCount()
+                + " / 疫苗 " + stats.getVaccinationCount()
+                + " / 随访 " + stats.getFollowUpCount()
+                + " / 就医 " + stats.getVisitCount() + "）\n"
                 + "请只基于以上数字写周报。";
     }
 

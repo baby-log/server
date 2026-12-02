@@ -10,6 +10,8 @@ import com.babylog.biz.mapper.BlProductMapper;
 import com.babylog.biz.mapper.BlProductPrefMapper;
 import com.babylog.biz.product.dto.ProductEditCmd;
 import com.babylog.biz.product.vo.ProductVO;
+import com.babylog.biz.sync.entity.BlProductSyncView;
+import com.babylog.biz.sync.mapper.BlProductSyncViewMapper;
 import com.babylog.common.core.exception.ServiceException;
 import com.babylog.common.core.page.PageResult;
 import org.apache.ibatis.builder.MapperBuilderAssistant;
@@ -51,6 +53,8 @@ class AdminProductServiceImplTest {
         MapperBuilderAssistant assistant = new MapperBuilderAssistant(new MybatisConfiguration(), "");
         TableInfoHelper.initTableInfo(assistant, BlProduct.class);
         TableInfoHelper.initTableInfo(assistant, BlProductPref.class);
+        // K16 / Q6：allocateBuiltinId 的 lambdaQuery().select(SFunction) 需要视图实体的 TableInfo 缓存
+        TableInfoHelper.initTableInfo(assistant, BlProductSyncView.class);
     }
 
     @Mock
@@ -58,6 +62,9 @@ class AdminProductServiceImplTest {
 
     @Mock
     private BlProductPrefMapper productPrefMapper;
+
+    @Mock
+    private BlProductSyncViewMapper productSyncViewMapper;
 
     @InjectMocks
     private AdminProductServiceImpl service;
@@ -201,6 +208,74 @@ class AdminProductServiceImplTest {
 
         // @TableLogic 逻辑删除：墓碑经 base 通道下发，App 端隐藏该产品
         verify(productMapper).deleteById(91L);
+    }
+
+    // ---------- K16 / Q6：新增内置产品 POST /babylog/product ----------
+
+    private static BlProductSyncView usedId(long id, int deleted) {
+        BlProductSyncView row = new BlProductSyncView();
+        row.setId(id);
+        row.setDeleted(deleted);
+        return row;
+    }
+
+    @Test
+    void create_stampsBuiltinFieldsAndLeavesCursorToDb() {
+        when(productSyncViewMapper.selectList(any())).thenReturn(List.of());
+
+        long id = service.create(editCmd());
+
+        assertThat(id).isEqualTo(31L);
+        ArgumentCaptor<BlProduct> captor = ArgumentCaptor.forClass(BlProduct.class);
+        verify(productMapper).insert(captor.capture());
+        BlProduct saved = captor.getValue();
+        assertThat(saved.getId()).isEqualTo(31L);
+        // 服务端盖章：产物恒内置行（37 号 §8.2），不接受客户端传 is_builtin / user_id / device_id
+        assertThat(saved.getIsBuiltin()).isEqualTo(BUILTIN);
+        assertThat(saved.getUserId()).isZero();
+        assertThat(saved.getDeviceId()).isEqualTo("builtin");
+        assertThat(saved.getVersion()).isEqualTo(1L);
+        // 字段来自 ProductEditCmd，与编辑同口径
+        assertThat(saved.getCategory()).isEqualTo("SUPPLEMENT");
+        assertThat(saved.getBrand()).isEqualTo("新品牌");
+        assertThat(saved.getName()).isEqualTo("新品名");
+        assertThat(saved.getSpec()).isEqualTo("15ml");
+        assertThat(saved.getDefaultDose()).isEqualTo("每日 1 粒");
+        assertThat(saved.getSortOrder()).isEqualTo(88);
+        assertThat(saved.getNote()).isEqualTo("备注");
+        assertThat(saved.getIconPath()).isEqualTo("file-123");
+        assertThat(saved.getEnabled()).isZero();
+        assertThat(saved.getCreatedAt()).isNotNull();
+        assertThat(saved.getUpdatedAt()).isEqualTo(saved.getCreatedAt());
+        // 游标列保持 null：交 DB DEFAULT CURRENT_TIMESTAMP(3) 盖章，base 通道按 since 才拉得到；
+        // deleted 由 AuditMetaObjectHandler 填 0，业务代码不碰
+        assertThat(saved.getServerUpdatedAt()).isNull();
+        assertThat(saved.getDeleted()).isNull();
+    }
+
+    @Test
+    void create_monotonicIdNeverReusesTombstone() {
+        // 31 是已软删的墓碑（deleted=1），业务 Mapper 的 @TableLogic 看不见；
+        // 同步视图 Mapper 看得见 ⇒ 下一个必为 32，不回退、不撞主键、不复活旧 id
+        when(productSyncViewMapper.selectList(any()))
+                .thenReturn(List.of(usedId(30L, 0), usedId(31L, 1)));
+
+        long id = service.create(editCmd());
+
+        assertThat(id).isEqualTo(32L);
+        ArgumentCaptor<BlProduct> captor = ArgumentCaptor.forClass(BlProduct.class);
+        verify(productMapper).insert(captor.capture());
+        assertThat(captor.getValue().getId()).isEqualTo(32L);
+    }
+
+    @Test
+    void create_rejectsExhaustedIdSegment() {
+        when(productSyncViewMapper.selectList(any())).thenReturn(List.of(usedId(90L, 0)));
+
+        assertThatThrownBy(() -> service.create(editCmd()))
+                .isInstanceOf(ServiceException.class)
+                .hasMessageContaining("31~90");
+        verify(productMapper, never()).insert(any(BlProduct.class));
     }
 
     @Test

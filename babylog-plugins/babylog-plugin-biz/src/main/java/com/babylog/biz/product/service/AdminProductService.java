@@ -34,6 +34,22 @@ public interface AdminProductService {
     ProductVO get(long id);
 
     /**
+     * 新增内置产品行（Q6 / K16，37 号 §8.2）。
+     *
+     * <p>服务端强制 {@code is_builtin=1}、{@code user_id=0}、{@code device_id='builtin'}、
+     * {@code version=1}，id 在预留段 {@code 31~90} 内单调分配（见实现注释：必须绕开
+     * {@code @TableLogic} 对墓碑的过滤，否则 id 会回退撞主键／复活旧行）。产物随即经
+     * base 通道按 {@code server_updated_at} 增量下发 App，走既有 GET/PUT/DELETE 维护闭环。
+     *
+     * <p>校验复用 {@link ProductEditCmd}：category 限 4 值、brand/name 非空、
+     * sortOrder/enabled 非空且 0/1，与「编辑」同一套字段口径。
+     *
+     * @return 新行 id（内置段内）
+     * @throws com.babylog.common.core.exception.ServiceException 预留段 31~90 已用尽
+     */
+    long create(ProductEditCmd cmd);
+
+    /**
      * 编辑（含上下架 = enabled 0/1）。
      *
      * @throws com.babylog.common.core.exception.ServiceException

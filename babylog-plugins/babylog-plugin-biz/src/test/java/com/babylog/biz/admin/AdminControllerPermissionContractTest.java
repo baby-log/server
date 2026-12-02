@@ -44,6 +44,8 @@ class AdminControllerPermissionContractTest {
         // 5010 内置产品库
         map.put("AdminProductController#page", "babylog:product:list");
         map.put("AdminProductController#get", "babylog:product:query");
+        // K16 / Q6：新增内置产品（5014 F 行，V2.2.26 补登记）
+        map.put("AdminProductController#create", "babylog:product:add");
         map.put("AdminProductController#edit", "babylog:product:edit");
         map.put("AdminProductController#remove", "babylog:product:remove");
         // 5020 设备查看
@@ -91,7 +93,8 @@ class AdminControllerPermissionContractTest {
                 }
             }
         }
-        // 防规则空转：本批 5 个 controller 共 17 个 handler
+        // 防规则空转：本批 5 个 controller 共 17 个 handler；K16 / Q6 新增 create 后为 18 个
+        // （下限保持 17 不变：这是「规则没空转」的规模下限，不是精确 handler 计数）
         assertThat(handlerCount).isGreaterThanOrEqualTo(17);
         assertThat(violations).as("管理端权限字符契约违规：%s", violations).isEmpty();
     }

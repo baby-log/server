@@ -23,6 +23,7 @@ import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
@@ -211,6 +212,30 @@ class BabyLogAiServiceTest {
         assertThat(vo.getReadableCategories()).containsExactly("FEEDING", "CARE");
         assertThat(vo.getWeekEnd() - vo.getWeekStart()).isEqualTo(7L * 86_400_000L);
         assertThat(vo.getQuotaRemaining()).isEqualTo(1);
+    }
+
+    /** K16：医疗类硬数字必须拼进模型 prompt（数字仍全部来自聚合器，模型只写文案）。 */
+    @Test
+    void weeklyReportPromptIncludesMedicalHardNumbers() {
+        AiWeeklyReportVO.Stats stats = new AiWeeklyReportVO.Stats();
+        stats.setMedicalCount(10);
+        stats.setMedicationCount(3);
+        stats.setVaccinationCount(1);
+        stats.setFollowUpCount(2);
+        stats.setVisitCount(4);
+        when(quotaService.reserve(USER, AiFeature.WEEKLY_REPORT)).thenReturn(1);
+        when(aggregator.aggregate(eq(USER), eq(CHILD), anyLong(), anyLong()))
+                .thenReturn(new WeeklyReportAggregator.Aggregation(stats, List.of("MEDICAL")));
+        when(aiFacade.dynamicChat(anyString(), anyString()))
+                .thenReturn("本周有 10 条医疗类记录。");
+
+        service.weeklyReport(USER, weeklyCmd(null));
+
+        ArgumentCaptor<String> prompt = ArgumentCaptor.forClass(String.class);
+        verify(aiFacade).dynamicChat(anyString(), prompt.capture());
+        assertThat(prompt.getValue())
+                .contains("医疗类记录=10", "用药/补剂 3", "疫苗 1", "随访 2", "就医 4")
+                .contains("请只基于以上数字写周报。");
     }
 
     @Test
