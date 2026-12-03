@@ -6,7 +6,7 @@
     <parent>
         <groupId>com.babylog</groupId>
         <artifactId>babylog-commons</artifactId>
-        <version>3.5.0</version>
+        <version>3.5.1</version>
     </parent>
 
     <artifactId>babylog-common-core</artifactId>
