@@ -6,7 +6,7 @@
     <parent>
         <groupId>com.babylog</groupId>
         <artifactId>babylog-plugins</artifactId>
-        <version>3.5.1</version>
+        <version>3.6.0</version>
     </parent>
 
     <artifactId>babylog-plugin-monitor</artifactId>

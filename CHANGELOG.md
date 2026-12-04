@@ -5,6 +5,15 @@
 [19-V2收口执行档案](../独立产品规划/19-V2收口执行档案-2026-11-18.md) 与本仓
 [biz README](babylog-plugins/babylog-plugin-biz/README.md)。
 
+## [3.6.0] — 链 C · 层 2 全端 UI 重设计 · ① server 前置节点（2026-12-04）
+
+本批次为**大升级**：版本 `3.5.1 → 3.6.0`，**跳过 3.5.2**（龙哥 2026-12-04 08:10 开工前置确认）。按 `40` §十一 第 1 条「一次升、链内不逐端升」，六仓版本字段白名单与 `CHANGELOG` 段在本节点一次升完，后续 ②~⑥ 不再逐端升。
+
+- 契修订：`39` §11.1 ①「单一路径」与 `40` §五「仅 GET+PUT 两方法」的被取代范围，登记于 `40` 号文末追加 §十五（原文零编辑）；龙哥 23:02 门禁 ⑤ 拍「乙 · 补 sys 侧镜像端点」。
+- 撞号评估：sys/app 两套 `StpLogic` 隔离的是登录态，底层 userId 同源 `sys_user.id`；复用同表、存 sys userId，不加列、不改表结构、不改 `40` §14.2 乙口径。
+- 本端：新增 `AdminAppearancePrefController`（sys 侧 GET/PUT `/babylog/appearance-pref`，类级 `@SaCheckLogin(StpSysUtil.TYPE)`），复用 `AppearancePrefService` 与 `bl_appearance_pref` 同表；新增 `AppearancePrefSysControllerContractTest`，ArchUnit A11 通过、19 张 `SyncTable` 契约锁仍 19、app 侧端点一行未改；`40` 号文末追加 §十五契约修订。
+- 边界：不改 `V2.2.29` 表结构 / 不进 `SyncTable` / 19 张契约锁零改动；零真机验证、零出包、零部署、零 tag；dev 18080 / `10.0.0.7:3306` 未恢复，四步真冒烟登记为环境依赖、不写成通过。
+
 ## [3.5.1] — 链 C 首节点：外观偏好全端化 + 按账号同步（2026-12-03）
 
 本端：Flyway `V2.2.29__bl_appearance_pref.sql` + 实体 / Mapper / Service / Controller / VO / Cmd + 单测 + H2 夹具；19 张 `SyncTable` 契约锁零改动。
